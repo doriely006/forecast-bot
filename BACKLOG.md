@@ -8,6 +8,8 @@
 - 「見底 2027-01-07」是用 minimum 單價×每天 8 題算的，跟 minimum 不矛盾（我 12-02 誤推過一次矛盾）。
 - 實際用量：12-01 04:28Z～12-02 00:27Z 4 輪約新交 24 題，本機帳 $5.65（12-01 起）＝每天約 $2.8；照這速度 30 天約 $85，連 minimum 都略超 $80 → 降級合理。11 月同期每天約 $0.5，差在 12 月題量暴增。
 - 12-02 user 拍板 `ANTHROPIC_BUDGET_USD` 80 -> 90（原話「額度可以調到90, 我應該沒在用」，指 claude -p）。算過：每題約 $0.35，仍是 minimum（lean 約 $0.43）；作用是月底不被 $80 擋停，不是加回預測次數。下一個 job 起生效。
+- 同日改對齊 promo 週期（她說 promo 每月 12 號 offset、用不完作廢）：`ANTHROPIC_CREDIT_RESET_DAY` 1 -> 12、`ANTHROPIC_BUDGET_USD` 90 -> 60（≈剩餘 promo $63.19 留一點）。period_start 變 11-12，本機帳從 0 起算（state.period_spent 不同期回 0）。配速估：10 天、n=40/賽事、每題約 $0.74 -> standard（3 次）。
+- 🔴 待辦 12-12：budget 改 95（新一期 $100 promo）；Console org 月上限 $100 要先調 $150（她 12-02 同意，Chrome 被網站權限擋住未調），否則 12 月合計約 $123 會在下旬被擋。
 - 她截的 Console（12-02）：purchased $13.15＋promotional $63.19＝$76.34 可用；promo 是 12 號週期，11-12 起已用掉約 $36.81（含 11 月 bot 與 claude -p）。
 
 ### 2026-11-24 v0.4.11 CDFSUM log
