@@ -7,7 +7,8 @@
 - 機制＝設計行為不是 bug：budget.pace 的 n＝max(未答題數, 剩餘天數×QUESTIONS_PER_DAY 預設 4)。月初 horizon＝下次重置 01-01（30 天）→ n≈120/賽事 → $74×0.5/120≈$0.31；11-22 離重置剩 9 天 → n 小 → full。鋸齒＝月初省、月底有剩才放寬。
 - 「見底 2027-01-07」是用 minimum 單價×每天 8 題算的，跟 minimum 不矛盾（我 12-02 誤推過一次矛盾）。
 - 實際用量：12-01 04:28Z～12-02 00:27Z 4 輪約新交 24 題，本機帳 $5.65（12-01 起）＝每天約 $2.8；照這速度 30 天約 $85，連 minimum 都略超 $80 → 降級合理。11 月同期每天約 $0.5，差在 12 月題量暴增。
-- 要加回 5 次預測只能加預算（ANTHROPIC_BUDGET_USD；org 月上限 $100 跟 claude -p 共用），user 未拍板。
+- 12-02 user 拍板 `ANTHROPIC_BUDGET_USD` 80 -> 90（原話「額度可以調到90, 我應該沒在用」，指 claude -p）。算過：每題約 $0.35，仍是 minimum（lean 約 $0.43）；作用是月底不被 $80 擋停，不是加回預測次數。下一個 job 起生效。
+- 她截的 Console（12-02）：purchased $13.15＋promotional $63.19＝$76.34 可用；promo 是 12 號週期，11-12 起已用掉約 $36.81（含 11 月 bot 與 claude -p）。
 
 ### 2026-11-24 v0.4.11 CDFSUM log
 - runner.py `cdfsum_line`＋`_ForecastOnlyClient.post_numeric_question_prediction`：攔 SDK publish 時交給 Metaculus 的最終 CDF（已過 get_cdf／標準化），印 `CDFSUM <post> <label|qid> lo_out p25 p50 p75 hi_out n`；封閉邊界 out 印 0；log 失敗印 `CDFSUM <post> error <Exc>`，不影響送出。
