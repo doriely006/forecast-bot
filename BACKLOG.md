@@ -2,6 +2,16 @@
 
 ## 收工日誌
 
+### 2026-12-09 預算 60 -> 90、搜尋上限 5 -> 10（只動 repo variable，沒改 code、沒 bump）
+- user 12-09 原話：「你要不要去多跑一些Metaculus? 額度放著也浪費」「我看每個月Metaculus放到$90好了」（附 Console 截圖：promo 剩 $52.34／$100，12-15 08:00 到期）。
+- `ANTHROPIC_BUDGET_USD` 60 -> 90（12-08 16:59Z）。之後每期都 90，12-12 不再改 95。
+- 本期（到 12-12）帳面剩約 $79 > promo 實剩 $52.34＋purchased $13.15（後者是 12-02 截圖的數）；實測每題約 $0.25（46826：$10.60 -> $10.85，full 5 次），每天 1–8 題，三天花不到差額。
+- 現況：配速已是 full（Opus 預測 x5＋Sonnet 研究），上限早就不是瓶頸，題量才是（12-08 開放題 1、已答）；改 90 不會多花，promo 大半照樣過期。
+- `ANTHROPIC_WEB_SEARCH_MAX_USES` 新設 10（預設 5，12-08 17:00Z）：唯一不改 code、API 一定收的「每題多花」槓桿（11-22 判決點名的研究端）。下一個 job 起生效。沒驗：log 不印搜尋次數，看不出上限有沒有咬到。退回＝`gh variable delete ANTHROPIC_WEB_SEARCH_MAX_USES -R doriely006/forecast-bot`。
+- 沒做：effort medium -> high（研究／預測）。沒乾跑驗過，失敗會靜默走 openai 備援，不在沒人看的時候改。
+- 本機排程 forecast-bot-budget-95（12-12 08:30）還開著：想停用被 auto mode 擋下、沒繞。它第 1 步看到現值不是 60 就不改、只推一則「預算沒改」＝無害的雜訊；它寫的 BACKLOG 條可忽略。
+- 🟡 log 沒印每題搜尋次數（budget.py:514 已讀到 web_search_requests，只是沒印）。
+
 ### 週檢 2026-12-04（併進特助週檢，不推播）
 - 「Forecast on tournament questions」11-27 起 46 筆：success 30／failure 2／cancelled 13（全是 schedule 觸發）／跑中 1；每天都有成功 run，失敗沒有連續。
 - 失敗：46221910750（11-29）＝三個賽事抓題 TimeoutError、precheck exit 1；46520662110（11-30）log 已抓不到錯誤行，原因未知。
@@ -18,7 +28,7 @@
 - 實際用量：12-01 04:28Z～12-02 00:27Z 4 輪約新交 24 題，本機帳 $5.65（12-01 起）＝每天約 $2.8；照這速度 30 天約 $85，連 minimum 都略超 $80 → 降級合理。11 月同期每天約 $0.5，差在 12 月題量暴增。
 - 12-02 user 拍板 `ANTHROPIC_BUDGET_USD` 80 -> 90（原話「額度可以調到90, 我應該沒在用」，指 claude -p）。算過：每題約 $0.35，仍是 minimum（lean 約 $0.43）；作用是月底不被 $80 擋停，不是加回預測次數。下一個 job 起生效。
 - 同日改對齊 promo 週期（她說 promo 每月 12 號 offset、用不完作廢）：`ANTHROPIC_CREDIT_RESET_DAY` 1 -> 12、`ANTHROPIC_BUDGET_USD` 90 -> 60（≈剩餘 promo $63.19 留一點）。period_start 變 11-12，本機帳從 0 起算（state.period_spent 不同期回 0）。配速估：10 天、n=40/賽事、每題約 $0.74 -> standard（3 次）。
-- 🔴 待辦 12-12：budget 改 95（新一期 $100 promo）；Console org 月上限 $150：她 12-02 自己改好（她說的，Chrome 被擋、我沒驗）。
+- 改判 12-09：每期 90、12-12 不改 95（見 12-09 條）；Console org 月上限 $150：她 12-02 自己改好（她說的，Chrome 被擋、我沒驗）。
 - 她截的 Console（12-02）：purchased $13.15＋promotional $63.19＝$76.34 可用；promo 是 12 號週期，11-12 起已用掉約 $36.81（含 11 月 bot 與 claude -p）。
 
 ### 2026-11-24 v0.4.11 CDFSUM log
