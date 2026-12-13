@@ -2,6 +2,15 @@
 
 ## 收工日誌
 
+### 2026-12-13 MiniBench 榜 0 筆＝slug 換輪（唯讀查，沒改 code）
+- 現象：12-13 run 49076694184「MiniBench：榜上 0 筆、已結算 0 題」；12-03 起開放題 MiniBench 一直 0。
+- 原因 [V 公開 API]：slug `minibench` 已改指新一輪 project 33228（start 12-14、close 2027-01-01、60 題、board 1108 空）；舊輪 33169 slug 改名 `minibench-2026-11-16`。standings.py:347 讀 slug＝讀到新輪空榜。
+- 33169 成績 [V]：60 題全 resolved；board 1046 finalized、564 筆；midnightsharp-bot 全榜 281/564、score -38.89、coverage 16（max 58）。11-22 條（下方）「還沒題結算」已過期。
+- 十天沒題 [G]：33169 的題 11-16～11-18 發、11-18 全關，之後 slug 指向未開跑的 33228，沒題可接；不是 bot 壞掉。
+- 🟡 12-14 後驗：log「開放題 MiniBench」應 >0；仍 0 再用 bot token 查 33228（unlisted，匿名看不到題）。
+- 🟡 standings 只看 slug 當前輪：換輪後舊輪成績消失。要留舊輪＝設 `STANDINGS_MINIBENCH_PROJECT` 或改成雙 project（code，等新輪正常再定）；`MINIBENCH_CLAUDE_FROM` 換輪也要跟。
+- 🟡 coverage 16/58：33169 只答到約三成題，v0.4.9 迴圈之後仍偏低，值得查開題窗口。
+
 ### 週檢 2026-12-12（併進特助週檢，不推播）
 - 「Forecast on tournament questions」12-05 起 48 筆：success 32／failure 0／cancelled 15／跑中 1；12-05～12-11 每天都有成功 run（5／4／5／5／5／5／3）。
 - 本週新交 25（32 個成功 run 的「這輪新交」加總）、失敗 0、預算不足跳過 0。
