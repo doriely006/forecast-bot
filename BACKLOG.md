@@ -14,11 +14,11 @@
 - 原因 [V 公開 API]：slug `minibench` 已改指新一輪 project 33228（start 12-14、close 2027-01-01、60 題、board 1108 空）；舊輪 33169 slug 改名 `minibench-2026-11-16`。standings.py:347 讀 slug＝讀到新輪空榜。
 - 33169 成績 [V]：60 題全 resolved；board 1046 finalized、564 筆；midnightsharp-bot 全榜 281/564、score -38.89、coverage 16（max 58）。11-22 條（下方）「還沒題結算」已過期。
 - 十天沒題 [G]：33169 的題 11-16～11-18 發、11-18 全關，之後 slug 指向未開跑的 33228，沒題可接；不是 bot 壞掉。
-- 🟡 12-14 後驗：log「開放題 MiniBench」應 >0；仍 0 再用 bot token 查 33228（unlisted，匿名看不到題）。
+- ✅（12-17 結案：log 開放題 MiniBench 有出現、匿名 API 也看得到 60 題，見 12-17 節）12-14 後驗：log「開放題 MiniBench」應 >0；仍 0 再用 bot token 查 33228（unlisted，匿名看不到題）。
 - 🟡 standings 只看 slug 當前輪：換輪後舊輪成績消失。要留舊輪＝設 `STANDINGS_MINIBENCH_PROJECT` 或改成雙 project（code，等新輪正常再定）；`MINIBENCH_CLAUDE_FROM` 換輪也要跟。
 - 覆蓋率查完（同日）：33169 共 60 題（46561–46620），11-16 00:04Z～11-18 18:43Z 陸續開，每題只開 3h [V]。當時 v0.4.8，11-16～18 只有 9 次 run、間隔 6～10h [V]。交了 18 題；40 題開關之間沒有任何 run；2 題臨截止跳過（46599、46606）；預算／題型／precheck 跳過都是 0 [V]。榜 coverage 16 與 log 送出 18 差 2，原因沒查。
 - 判讀 [I]：主因是 run 太稀，v0.4.9（11-22）迴圈＋接力正好修這個；現在每 5h 起一個 job、job 內每 20 分迴圈，12-11～13 run 時間已驗 [V]。33169 之後沒有 MiniBench 題，所以 v0.4.9 還沒在 MiniBench 上驗過。
-- 🟡 33228 收題後（12-16 之後）用同法重算覆蓋率：`/api/posts/?tournaments=33228` 列 open／close，對 log 的 Posted prediction。仍低才考慮外部觸發 workflow_dispatch。12-15 09:00 本機一次性排程 minibench-new-round-check-1215 會先推「有沒有接到題」。
+- ✅（12-17 結案：60/60，見 12-17 節）33228 收題後（12-16 之後）用同法重算覆蓋率：`/api/posts/?tournaments=33228` 列 open／close，對 log 的 Posted prediction。仍低才考慮外部觸發 workflow_dispatch。12-15 09:00 本機一次性排程 minibench-new-round-check-1215 會先推「有沒有接到題」。
 
 ### 週檢 2026-12-12（併進特助週檢，不推播）
 - 「Forecast on tournament questions」12-05 起 48 筆：success 32／failure 0／cancelled 15／跑中 1；12-05～12-11 每天都有成功 run（5／4／5／5／5／5／3）。
