@@ -2,6 +2,13 @@
 
 ## 收工日誌
 
+### 2026-12-17 MiniBench 33228 覆蓋率（排程 minibench-coverage-recheck-1217）
+- 覆蓋率 60/60（上一輪 33169 為 18/60）[V 匿名 API 60 題 × 15 個 run log「這輪預測的題目」逐題比對]；題型 binary 25／numeric 14／discrete 13／MC 8 全有交 [V]。
+- 分類：有交 60、(a) 沒 run 在跑 0、(b) 有 run 沒看到 0、(c) 看到但跳過 0（臨截止／預算／不支援／失敗全為 0）[V]。
+- 主因：v0.4.9 的 5h job 接力無縫——12-13 21:27Z 到 12-17 00:27Z 共 15 個 success run，每個 16 圈、起訖首尾相接；6 個 cancelled run 均為 0 行 log 的重疊排程 [V]，推測是 concurrency 取消、不影響覆蓋 [I]。
+- 代表例：run 49884506222 在 post 47127（開 20:11:45Z、關 23:11:45Z）開放後 15 分鐘內的 20:27Z 迴圈作答 [V]。
+- 本次檢查沒驗預測品質與 peer score，只驗有沒有交 [V]；成績等 33228 結算後看 [G]。
+
 ### 2026-12-13 MiniBench 榜 0 筆＝slug 換輪（唯讀查，沒改 code）
 - 現象：12-13 run 49076694184「MiniBench：榜上 0 筆、已結算 0 題」；12-03 起開放題 MiniBench 一直 0。
 - 原因 [V 公開 API]：slug `minibench` 已改指新一輪 project 33228（start 12-14、close 2027-01-01、60 題、board 1108 空）；舊輪 33169 slug 改名 `minibench-2026-11-16`。standings.py:347 讀 slug＝讀到新輪空榜。
