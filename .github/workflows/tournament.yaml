@@ -110,6 +110,7 @@ jobs:
           METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
           MAIN_CLAUDE_FROM: ${{ vars.MAIN_CLAUDE_FROM }}
           MINIBENCH_CLAUDE_FROM: ${{ vars.MINIBENCH_CLAUDE_FROM }}
+          STANDINGS_MINIBENCH_PAST: ${{ vars.STANDINGS_MINIBENCH_PAST }}
           STOP_LOSS_MIN_AVG: ${{ vars.STOP_LOSS_MIN_AVG }}
       # v0.4.9: install once, whatever precheck says (the loop below may need it
       # any round). Cache hit = seconds.

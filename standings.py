@@ -35,6 +35,9 @@ STOP_LOSS_MIN_RESOLVED = 40
 STOP_LOSS_MIN_AVG = 0.0  # env STOP_LOSS_MIN_AVG overrides
 MAIN_CLAUDE_FROM = "2026-11-12T13:55:00Z"  # env MAIN_CLAUDE_FROM: main-tournament provider switched to Claude
 MINIBENCH_CLAUDE_FROM = "2026-11-01T00:00:00Z"  # env MINIBENCH_CLAUDE_FROM
+# v0.4.12: past MiniBench rounds (project ids, comma-separated) still printed after the `minibench` slug moves on.
+# A round equal to the current slug's project is skipped. Add the round that just closed when the slug moves.
+MINIBENCH_PAST = "33228"  # env STANDINGS_MINIBENCH_PAST ("none" = no past rounds)
 SCORE_PAGES_MAX = 10  # 100 posts per page
 REQUEST_GAP_S = 3.0  # pause between API requests (v0.4.9: three boards in a row drew 429)
 RETRY_429_MAX = 4  # retries per request after a 429
@@ -337,19 +340,26 @@ def standings_lines(
             my_id = get(f"{base}/users/me").get("id")
         except Exception:
             my_id = None
+    mb_from = _iso(env.get("MINIBENCH_CLAUDE_FROM") or MINIBENCH_CLAUDE_FROM)
     claude_from = {
         "正賽": _iso(env.get("MAIN_CLAUDE_FROM") or MAIN_CLAUDE_FROM),
-        "MiniBench": _iso(env.get("MINIBENCH_CLAUDE_FROM") or MINIBENCH_CLAUDE_FROM),
         # no era given for Market Pulse: defaults to the main-tournament provider switch
         "Market Pulse 26Q4": _iso(env.get("MARKETPULSE_CLAUDE_FROM") or env.get("MAIN_CLAUDE_FROM") or MAIN_CLAUDE_FROM),
     }
+    past_raw = (env.get("STANDINGS_MINIBENCH_PAST") or MINIBENCH_PAST).strip()  # unset repo var arrives as ""
+    past = [] if past_raw.lower() == "none" else [p.strip() for p in past_raw.split(",") if p.strip()]
     boards = [("正賽", env.get("STANDINGS_MAIN_PROJECT") or "33121", True),
               ("MiniBench", env.get("STANDINGS_MINIBENCH_PROJECT") or "minibench", False),
+              *[(f"MiniBench 前輪 {p}", p, False) for p in past],
               ("Market Pulse 26Q4", env.get("STANDINGS_MARKETPULSE_PROJECT") or "market-pulse-26q4", False)]
+    done_pids: set[str] = set()
     for label, project, is_main in boards:
         seen.clear()
+        if label.startswith("MiniBench 前輪") and project in done_pids:
+            continue  # this past round is still the current slug's round: already printed above
         try:
             pid = resolve_project(project, get, base)
+            done_pids.add(pid)
             payload = get(f"{base}/leaderboards/project/{pid}/")
             entries = parse_entries(payload)
         except Exception as e:
@@ -375,7 +385,7 @@ def standings_lines(
         cn, ca = 0, None
         try:
             rows, keys = fetch_scored(pid, my_id, get, base)
-            sl, cn, ca = score_lines(label, rows, keys, claude_from[label])
+            sl, cn, ca = score_lines(label, rows, keys, mb_from if label.startswith("MiniBench") else claude_from[label])
             lines.extend(sl)
         except Exception as e:
             lines.append(f"- {label} 逐題分數讀不到（{e.__class__.__name__}: {e}"[:200] + "）")

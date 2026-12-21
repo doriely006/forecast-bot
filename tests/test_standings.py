@@ -27,7 +27,7 @@ def fake_get(url, headers=None, timeout=30):
         return FIX["minibench_project"]
     if url.endswith("/leaderboards/project/33121/"):
         return FIX["main"]
-    if url.endswith("/leaderboards/project/33999/"):
+    if url.endswith("/leaderboards/project/33999/") or url.endswith("/leaderboards/project/33228/"):
         return FIX["minibench"]
     if "/posts/?" in url:
         return POSTS.get(("main" if "tournaments=33121" in url else "other"), {"results": []})
@@ -103,7 +103,7 @@ def test_unreadable_leaderboard_is_reported_not_raised():
         raise ValueError("bad payload")
 
     lines = "\n".join(standings.standings_lines({"BOT_USERNAME": ME}, broken))
-    assert lines.count("讀不到排行榜") == 3
+    assert lines.count("讀不到排行榜") == 4
 
 
 def test_runs_once_a_day_or_manually(tmp_path):
@@ -138,7 +138,7 @@ def test_bad_payload_dumps_shape_without_values():
         return {"results": [secret, secret], "meta": {"x": secret}}  # strings, not dicts -> AttributeError
 
     lines = "\n".join(standings.standings_lines({"METACULUS_TOKEN": "t"}, odd))
-    assert lines.count("讀不到排行榜（EntryShapeError: AttributeError") == 3
+    assert lines.count("讀不到排行榜（EntryShapeError: AttributeError") == 4
     assert "first entry type=str" in lines
     assert secret not in lines and "email" not in lines
     assert all(len(x) <= 400 for x in lines.splitlines())
@@ -239,7 +239,7 @@ def test_429_forever_gives_up_within_cap_and_prints_unreadable():
         raise _err429()
 
     lines = "\n".join(standings.standings_lines({"METACULUS_TOKEN": "t"}, always, naps.append))
-    assert lines.count("讀不到排行榜（HTTPError") == 3
+    assert lines.count("讀不到排行榜（HTTPError") == 4
     retry_waits = [n for n in naps if n != standings.REQUEST_GAP_S]
     assert sum(retry_waits) <= standings.TOTAL_WAIT_CAP_S
     assert max(retry_waits) <= standings.RETRY_WAIT_CAP_S
@@ -254,5 +254,31 @@ def test_non_429_http_error_is_not_retried():
         raise urllib.error.HTTPError("http://x", 500, "err", None, None)
 
     lines = "\n".join(standings.standings_lines({"METACULUS_TOKEN": "t"}, boom, naps.append))
-    assert lines.count("讀不到排行榜") == 3
+    assert lines.count("讀不到排行榜") == 4
     assert all(n == standings.REQUEST_GAP_S for n in naps)
+
+
+# ---- v0.4.12: past MiniBench rounds stay visible after the slug moves on ----
+def test_past_minibench_round_printed_when_slug_has_moved():
+    lines = "\n".join(standings.standings_lines({"METACULUS_TOKEN": "t"}, fake_get))  # slug -> 33999
+    POSTS.clear()
+    assert "MiniBench：第 1/2" in lines and "MiniBench 前輪 33228：第 1/2" in lines
+
+
+def test_past_round_equal_to_current_slug_is_not_repeated():
+    def get(url, headers=None, timeout=30):
+        if url.endswith("/projects/tournaments/minibench/"):
+            return {"id": 33228, "slug": "minibench"}
+        return fake_get(url, headers, timeout)
+
+    lines = "\n".join(standings.standings_lines({"METACULUS_TOKEN": "t"}, get))
+    POSTS.clear()
+    assert "MiniBench：第 1/2" in lines and "前輪" not in lines
+
+
+def test_past_rounds_env_override_and_off():
+    off = "\n".join(standings.standings_lines({"METACULUS_TOKEN": "t", "STANDINGS_MINIBENCH_PAST": "none"}, fake_get))
+    blank = "\n".join(standings.standings_lines({"METACULUS_TOKEN": "t", "STANDINGS_MINIBENCH_PAST": ""}, fake_get))
+    POSTS.clear()
+    assert "前輪" not in off
+    assert "MiniBench 前輪 33228" in blank  # an unset repo variable arrives as "": falls back to the default

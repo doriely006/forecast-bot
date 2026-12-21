@@ -2,6 +2,12 @@
 
 ## 收工日誌
 
+### 2026-12-21 v0.4.12 standings 保留 MiniBench 前輪
+- standings.py 新增 `MINIBENCH_PAST="33228"`（repo var `STANDINGS_MINIBENCH_PAST` 覆蓋，逗號清單；空字串＝預設、`none`＝關）：在當前 slug 那列之後多印「MiniBench 前輪 <id>」，同 pid 就略過；前輪 Claude 時代界線沿用 `MINIBENCH_CLAUDE_FROM` [V]。
+- workflow standings step 加傳該 var；README Stop-loss 段補說明 [V]。
+- 換輪 SOP：slug 換到新一輪時，把剛關的那輪 id 加進 `MINIBENCH_PAST`（或設 repo var）[I]。
+- 測試：test_standings 加三條（slug 已換輪時印前輪／同輪不重複／env 覆蓋與關閉），讀不到計數 3→4；`.venv/bin/python -m pytest`＝257 passed、1 failed（既有 test_fallback_is_charged_to_the_openai_ledger，stash 後一樣紅）[V]。沒跑真 API [V]。版號 0.4.12（五處）。
+
 ### 週檢 2026-12-19（併進特助週檢，不推播）
 - 「Forecast on tournament questions」12-12 起 52 筆：success 33／failure 0／cancelled 18／跑中 1；12-12～12-18 每天都有成功 run（5／5／5／5／3／5／4）。
 - 本週新交 92（33 個成功 run 的「這輪新交」加總；MiniBench 33228 的 60 題在內）、失敗 0、預算不足跳過 0。
@@ -24,7 +30,7 @@
 - 33169 成績 [V]：60 題全 resolved；board 1046 finalized、564 筆；midnightsharp-bot 全榜 281/564、score -38.89、coverage 16（max 58）。11-22 條（下方）「還沒題結算」已過期。
 - 十天沒題 [G]：33169 的題 11-16～11-18 發、11-18 全關，之後 slug 指向未開跑的 33228，沒題可接；不是 bot 壞掉。
 - ✅（12-17 結案：log 開放題 MiniBench 有出現、匿名 API 也看得到 60 題，見 12-17 節）12-14 後驗：log「開放題 MiniBench」應 >0；仍 0 再用 bot token 查 33228（unlisted，匿名看不到題）。
-- 🟡 standings 只看 slug 當前輪：換輪後舊輪成績消失。要留舊輪＝設 `STANDINGS_MINIBENCH_PROJECT` 或改成雙 project（code，等新輪正常再定）；`MINIBENCH_CLAUDE_FROM` 換輪也要跟。
+- ✅（12-21 結案：v0.4.12，見 12-21 節）🟡 standings 只看 slug 當前輪：換輪後舊輪成績消失。要留舊輪＝設 `STANDINGS_MINIBENCH_PROJECT` 或改成雙 project（code，等新輪正常再定）；`MINIBENCH_CLAUDE_FROM` 換輪也要跟。
 - 覆蓋率查完（同日）：33169 共 60 題（46561–46620），11-16 00:04Z～11-18 18:43Z 陸續開，每題只開 3h [V]。當時 v0.4.8，11-16～18 只有 9 次 run、間隔 6～10h [V]。交了 18 題；40 題開關之間沒有任何 run；2 題臨截止跳過（46599、46606）；預算／題型／precheck 跳過都是 0 [V]。榜 coverage 16 與 log 送出 18 差 2，原因沒查。
 - 判讀 [I]：主因是 run 太稀，v0.4.9（11-22）迴圈＋接力正好修這個；現在每 5h 起一個 job、job 內每 20 分迴圈，12-11～13 run 時間已驗 [V]。33169 之後沒有 MiniBench 題，所以 v0.4.9 還沒在 MiniBench 上驗過。
 - ✅（12-17 結案：60/60，見 12-17 節）33228 收題後（12-16 之後）用同法重算覆蓋率：`/api/posts/?tournaments=33228` 列 open／close，對 log 的 Posted prediction。仍低才考慮外部觸發 workflow_dispatch。12-15 09:00 本機一次性排程 minibench-new-round-check-1215 會先推「有沒有接到題」。
