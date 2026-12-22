@@ -2,6 +2,15 @@
 
 ## 收工日誌
 
+### 2026-12-22 v0.4.13 Claude 換代 Opus 5.6／Sonnet 5.6
+- user 原話：「Forecast bot改」。預測預設 `claude-opus-5-6`（budget.py）；研究 repo var `ANTHROPIC_RESEARCH_MODEL` 改 `claude-sonnet-5-6`（code 內預設仍是 haiku-5-5，沒動）。
+- 單價跟 5.5 相同（Opus 4/20、Sonnet 2/10，官方 pricing 頁 12-22）[V]；5.5 兩列保留＝server fallback 可能退回 5.5。預算變數不動。
+- 送出的參數（effort、fallbacks=default、web_search_20250305、無 thinking）對官方 5.5->5.6 變更清單，沒有會 400 的項目 [I]。
+- 測試：`.venv/bin/python -m pytest` 只有既有的 test_fallback_is_charged_to_the_openai_ledger 紅，stash 後一樣紅 [V]。
+- 沒驗：5.6 沒打過真 API。下一個 job 起生效，看 log 的 `RESEARCH ... model=` 行與有沒有改走 openai 備援（失敗會靜默走備援）。
+- 退回：repo var `ANTHROPIC_FORECAST_MODEL=claude-opus-5-5`、`ANTHROPIC_RESEARCH_MODEL=claude-sonnet-5-5`，不用改 code。
+- 停損統計跨 5.5／5.6 沒切界線：正賽 Claude 時代的 n 從這天起是兩代混算。
+
 ### 2026-12-21 v0.4.12 standings 保留 MiniBench 前輪
 - standings.py 新增 `MINIBENCH_PAST="33228"`（repo var `STANDINGS_MINIBENCH_PAST` 覆蓋，逗號清單；空字串＝預設、`none`＝關）：在當前 slug 那列之後多印「MiniBench 前輪 <id>」，同 pid 就略過；前輪 Claude 時代界線沿用 `MINIBENCH_CLAUDE_FROM` [V]。
 - workflow standings step 加傳該 var；README Stop-loss 段補說明 [V]。

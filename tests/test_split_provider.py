@@ -17,7 +17,7 @@ DAY = NOW.date()
 KEYS = {"OPENAI_API_KEY": "o-not-real", "ANTHROPIC_API_KEY": "a-not-real"}
 SPLIT = {**KEYS, "LLM_PROVIDER": "openai", "ANTHROPIC_BUDGET_USD": "15",
          "MINIBENCH_LLM_PROVIDER": "anthropic", "MINIBENCH_LLM_PROVIDER_FROM": "2026-11-01"}
-O_MODELS, A_MODELS = ("gpt-5.4", "gpt-5.4-mini"), ("claude-opus-5-5", "claude-haiku-5-5")
+O_MODELS, A_MODELS = ("gpt-5.4", "gpt-5.4-mini"), ("claude-opus-5-6", "claude-haiku-5-5")
 O_PRICE, A_PRICE = ((2.5e-6, 15e-6), (0.75e-6, 4.5e-6)), ((4e-6, 20e-6), (0.1e-6, 0.5e-6))
 
 

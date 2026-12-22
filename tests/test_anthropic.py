@@ -60,7 +60,7 @@ def api_error(cls, status, message):
 def llms(client, env=None, booked=None):
     env = {**ENV, **(env or {})}
     record = (booked.append if booked is not None else (lambda usd: None))
-    return main.build_anthropic_llms("claude-opus-5-5", "claude-haiku-5-5", client, env, record, retry_wait_s=0)
+    return main.build_anthropic_llms("claude-opus-5-6", "claude-haiku-5-5", client, env, record, retry_wait_s=0)
 
 
 # ------------------------------------------------------------ provider selection
@@ -98,7 +98,7 @@ def test_no_sampling_params_and_expected_request_shape():
         assert not [k for k in kw if k.startswith("extra")]
         assert kw["messages"][-1]["role"] == "user"  # no prefill
         by_model.setdefault(kw["model"], []).append(kw)
-    opus = by_model["claude-opus-5-5"][0]
+    opus = by_model["claude-opus-5-6"][0]
     assert opus["output_config"] == {"effort": "medium"}
     assert opus["fallbacks"] == "default" and opus["betas"] == ["server-side-fallback-2026-07-01"]
     research, summary, parse = by_model["claude-haiku-5-5"]
@@ -137,20 +137,20 @@ def test_usage_cost_tokens_cache_and_web_search():
     got = budget.anthropic_usage_cost(u, "claude-haiku-5-5", {})
     want = 10_000 * 0.1e-6 + 1_000 * 0.1e-6 * 1.25 + 4_000 * 0.1e-6 * 0.1 + 2_000 * 0.5e-6 + 3 * 0.01
     assert got == pytest.approx(want)
-    assert budget.anthropic_usage_cost({"input_tokens": 1e6, "output_tokens": 0}, "claude-opus-5-5", {}) == pytest.approx(4)
+    assert budget.anthropic_usage_cost({"input_tokens": 1e6, "output_tokens": 0}, "claude-opus-5-6", {}) == pytest.approx(4)
     # Haiku 5.5 prompt over 100K tokens: higher rate card
     assert budget.anthropic_usage_cost({"input_tokens": 200_000}, "claude-haiku-5-5", {}) == pytest.approx(0.1)
     # env price override, 'in/out' per million tokens
     env = {"ANTHROPIC_FORECAST_PRICE": "5/25"}
-    assert budget.anthropic_usage_cost({"output_tokens": 1e6}, "claude-opus-5-5", env) == pytest.approx(25)
+    assert budget.anthropic_usage_cost({"output_tokens": 1e6}, "claude-opus-5-6", env) == pytest.approx(25)
 
 
 def test_usage_cost_with_fallback_iterations_prices_each_attempt():
     u = {"input_tokens": 100, "output_tokens": 100,
-         "iterations": [{"type": "message", "model": "claude-opus-5-5", "input_tokens": 1e6, "output_tokens": 0},
+         "iterations": [{"type": "message", "model": "claude-opus-5-6", "input_tokens": 1e6, "output_tokens": 0},
                         {"type": "fallback_message", "model": "claude-opus-4-8", "input_tokens": 1e6,
                          "output_tokens": 0}]}
-    assert budget.anthropic_usage_cost(u, "claude-opus-5-5", {}) == pytest.approx(4 + 5)
+    assert budget.anthropic_usage_cost(u, "claude-opus-5-6", {}) == pytest.approx(4 + 5)
 
 
 def test_credit_period_and_ledger_reset(tmp_path):
@@ -176,7 +176,7 @@ def test_each_call_is_booked_via_the_recorder(tmp_path):
     store = state.PendingComments.load(tmp_path)
     record = main.make_spend_recorder(store, ENV)
     u = {"input_tokens": 1_000, "output_tokens": 1_000, "server_tool_use": {"web_search_requests": 2}}
-    ll = main.build_anthropic_llms("claude-opus-5-5", "claude-haiku-5-5", FakeAnthropic(lambda kw: resp(usage=u)),
+    ll = main.build_anthropic_llms("claude-opus-5-6", "claude-haiku-5-5", FakeAnthropic(lambda kw: resp(usage=u)),
                                    ENV, record, retry_wait_s=0)
     asyncio.run(ORIG_INVOKE(ll["researcher"], "search"))
     start, _ = budget.credit_period(budget.utc_today(), 13)
@@ -238,8 +238,8 @@ def test_probe_ok_and_credit_exhausted():
 
 # ------------------------------------------------------------ pacing and full runs
 
-OPUS, HAIKU = budget.anthropic_price("claude-opus-5-5", {}), budget.anthropic_price("claude-haiku-5-5", {})
-A_MODELS = {k: ("claude-opus-5-5", "claude-haiku-5-5") for k in budget.KINDS}
+OPUS, HAIKU = budget.anthropic_price("claude-opus-5-6", {}), budget.anthropic_price("claude-haiku-5-5", {})
+A_MODELS = {k: ("claude-opus-5-6", "claude-haiku-5-5") for k in budget.KINDS}
 A_PRICES = {k: (OPUS, HAIKU) for k in budget.KINDS}
 
 
@@ -352,3 +352,11 @@ def test_precheck_on_anthropic_uses_local_ledger_and_never_calls_openrouter(tmp_
     store.add_spend("2026-10-13", 88.5)
     code, work, text = precheck.run(e, deps)
     assert code == 1 and work is False and "Anthropic：remaining $1.50" in text  # below BUDGET_STOP_BELOW
+
+
+def test_model_5_6_is_priced_and_5_5_stays_for_the_server_fallback():
+    assert budget.anthropic_models({})[0] == "claude-opus-5-6"
+    for tier, per in (("opus", (4, 20)), ("sonnet", (2, 10))):
+        for gen in ("5-6", "5-5"):
+            got = budget.anthropic_price(f"claude-{tier}-{gen}", {})
+            assert got == pytest.approx((per[0] / 1e6, per[1] / 1e6))

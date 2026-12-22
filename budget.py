@@ -429,13 +429,15 @@ def provider_label(provider: str) -> str:
     return {"anthropic": "Anthropic", "openai": "OpenAI"}.get(provider, "OpenRouter")
 
 
-ANTHROPIC_FORECAST_MODEL = "claude-opus-5-5"
+ANTHROPIC_FORECAST_MODEL = "claude-opus-5-6"
 ANTHROPIC_RESEARCH_MODEL = "claude-haiku-5-5"
-ANTHROPIC_PRICES_PER_MTOK = {  # USD per million tokens (input, output); Anthropic first-party, skill 2026-10-06
-    "claude-opus-5-5": (4.0, 20.0),
+ANTHROPIC_PRICES_PER_MTOK = {  # USD per million tokens (input, output); Anthropic first-party pricing page, 5.6 checked 2026-12-22
+    "claude-opus-5-6": (4.0, 20.0),
+    "claude-opus-5-5": (4.0, 20.0),  # possible server-side fallback target
     "claude-opus-5": (5.0, 25.0),  # possible server-side fallback target
     "claude-opus-4-8": (5.0, 25.0),  # possible server-side fallback target
-    "claude-sonnet-5-5": (2.0, 10.0),
+    "claude-sonnet-5-6": (2.0, 10.0),
+    "claude-sonnet-5-5": (2.0, 10.0),  # possible server-side fallback target
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-fable-5-1": (10.0, 50.0),
 }
@@ -443,7 +445,7 @@ UNKNOWN_MODEL_PER_MTOK = (10.0, 50.0)  # unlisted model without a price variable
 # Prompts over the threshold are billed on a higher rate card (Haiku 5.5: > 100K input tokens).
 LONG_CONTEXT_PER_MTOK = {"claude-haiku-5-5": (100_000, (0.50, 2.50))}
 CACHE_WRITE_MULT = 1.25  # ASSUMPTION: 5-minute cache write = 1.25x input (the bot sets no cache_control)
-CACHE_READ_MULT = 0.10  # ASSUMPTION: cache read = 0.1x input (Opus 5.5 is 0.05x; 0.1x errs high)
+CACHE_READ_MULT = 0.10  # ASSUMPTION: cache read = 0.1x input (Opus 5.6 is 0.05x; 0.1x errs high)
 ANTHROPIC_WEB_SEARCH_COST = 0.01  # $10 per 1,000 searches (web search tool docs, checked 2026-10-23)
 
 # Token assumptions per call on Anthropic (input, output incl. thinking). Research / parse / summary

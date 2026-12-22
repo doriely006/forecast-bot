@@ -50,7 +50,7 @@ import guards  # noqa: E402
 dotenv.load_dotenv()
 logger = logging.getLogger(__name__)
 
-VERSION = "0.4.12"
+VERSION = "0.4.13"
 RESEARCH_LOG_MAX_CHARS = 6000
 
 # Model choice (explicit candidate lists, per-tournament config) lives in
@@ -125,7 +125,7 @@ def build_llms(forecast_id: str, cheap_id: str) -> dict[str, Any]:
 # ---------------------------------------------------------- Anthropic (v0.2.0)
 # Used when there is no OpenRouter key (budget.select_provider). Official
 # `anthropic` SDK, not litellm. Never sent: temperature/top_p/top_k (400 since
-# 2026-10-21), `thinking` (always on for Opus 5.5; effort is the control),
+# 2026-10-21), `thinking` (always on for Opus 5.6; effort is the control),
 # tool_choice, assistant prefill.
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"  # pairs with fallbacks="default"
