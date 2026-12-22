@@ -1,6 +1,6 @@
 # forecast-bot
 
-v0.4.12. A low-cost, fully automated Metaculus bot for the Fall 2026 FutureEval tournament, MiniBench and Market Pulse 26Q4.
+v0.4.13. A low-cost, fully automated Metaculus bot for the Fall 2026 FutureEval tournament, MiniBench and Market Pulse 26Q4.
 Market Pulse 26Q4 (tournament id `market-pulse-26q4`, spot scoring, 12 question groups / 65 questions, all resolved by 12-31) counts as a "main" tournament for budget and pacing; group questions are unpacked into one forecast per subquestion.
 Based on [Metaculus/metac-bot-template](https://github.com/Metaculus/metac-bot-template) at
 `096cb207d643da3090c4830cd828255bf18da2d5` (2026-10-15), forecasting-tools 0.3.4 (locked; `>=0.3.0,<0.4.0`),
@@ -65,7 +65,7 @@ v0.4.4: both tournaments on the same provider that is not the global one (e.g. b
 same fallback to the global provider for every unsent question. Adding `ANTHROPIC_API_KEY` without `LLM_PROVIDER` moves everything to Anthropic (key
 order), so set `LLM_PROVIDER=openai` first.
 - The Anthropic path uses the official `anthropic` Python SDK (not litellm). Final forecasts:
-  `claude-opus-5-5`, effort `ANTHROPIC_EFFORT` (default `medium`), server-side refusal fallback
+  `claude-opus-5-6`, effort `ANTHROPIC_EFFORT` (default `medium`), server-side refusal fallback
   (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`). Research: `claude-haiku-5-5` with the
   `web_search_20250305` server tool (`max_uses` 5); summary and parsing: `claude-haiku-5-5` at effort `low`.
   No `temperature` / `top_p` / `top_k`, no `thinking` parameter, no forced `tool_choice`, no prefill.
@@ -135,7 +135,7 @@ Secrets: `METACULUS_TOKEN`, and one of `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`
 | `LOG_RESEARCH` | `0` stops printing each question's research summary (`::group::RESEARCH`) to the Actions log | on (any other value) |
 | `ANTHROPIC_BUDGET_USD` | Anthropic budget per credit period (USD) | 90 |
 | `ANTHROPIC_CREDIT_RESET_DAY` | day of month the Anthropic credit resets (1-28) | 13 |
-| `ANTHROPIC_FORECAST_MODEL` / `ANTHROPIC_RESEARCH_MODEL` | Anthropic model ids | `claude-opus-5-5` / `claude-haiku-5-5` |
+| `ANTHROPIC_FORECAST_MODEL` / `ANTHROPIC_RESEARCH_MODEL` | Anthropic model ids | `claude-opus-5-6` / `claude-haiku-5-5` |
 | `ANTHROPIC_FORECAST_PRICE` / `ANTHROPIC_RESEARCH_PRICE` | price override, `in/out` USD per million tokens | built-in table |
 | `ANTHROPIC_EFFORT` / `ANTHROPIC_RESEARCH_EFFORT` | effort for final forecasts / research | `medium` / `medium` |
 | `ANTHROPIC_MAX_TOKENS` | `max_tokens` for forecasts and research (thinking included) | 16000 |
