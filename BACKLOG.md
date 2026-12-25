@@ -2,6 +2,15 @@
 
 ## 收工日誌
 
+### 週檢 2026-12-26（併進特助週檢，不推播）
+- 「Forecast on tournament questions」12-19 起 63 筆：success 32／failure 0／cancelled 29／跑中 2；12-19～12-25 每天都有成功 run（5／5／4／5／5／5／3）。
+- 本週新交 31（32 個成功 run 的「這輪新交」加總）、失敗 0、預算不足跳過 0。
+- 51792257593（最近成功，12-25 13:27Z 起）：開放題 1（正賽 1、MiniBench 0、Market Pulse 0）＝已預測。
+- Anthropic 本期（12-12 起、2027-01-12 重置，本機記帳）$33.96／$90、剩 $56.04；配速 lean（2 次，估 $0.36／題）；見底 2027-01-13（晚於重置日）。
+- 停損：正賽 Claude 時代已結算 39 題、每題平均 +6.05，未滿 40 不判（差 1 題）；正賽 366/1060、score 114.39。Market Pulse Claude n=21 平均 +9.11、全榜 89。MiniBench 33228 尚無結算題（n=0，2027-01-01 關）。無 fatal。
+- v0.4.13（12-22 換 Opus 5.6／Sonnet 5.6）之後 12-22～12-25 共 18 個 success run、0 failure；log 的 `RESEARCH ... model=` 行這次沒逐筆讀，有沒有靜默走 openai 備援沒驗。
+- 判斷：沒事（四條都不成立）。帳已校準，不要截圖。
+
 ### 2026-12-22 v0.4.13 Claude 換代 Opus 5.6／Sonnet 5.6
 - user 原話：「Forecast bot改」。預測預設 `claude-opus-5-6`（budget.py）；研究 repo var `ANTHROPIC_RESEARCH_MODEL` 改 `claude-sonnet-5-6`（code 內預設仍是 haiku-5-5，沒動）。
 - 單價跟 5.5 相同（Opus 4/20、Sonnet 2/10，官方 pricing 頁 12-22）[V]；5.5 兩列保留＝server fallback 可能退回 5.5。預算變數不動。
