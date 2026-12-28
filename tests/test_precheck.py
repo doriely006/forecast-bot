@@ -42,7 +42,7 @@ class Api:
             if "offset=0" in url:
                 return {"results": self.mini1, "next": "page2"}
             return {"results": self.mini2, "next": None}
-        if "tournaments=market-pulse-26q4" in url:  # v0.4.5: third tournament, no open questions
+        if any(f"tournaments={t}&" in url for t in ("market-pulse-26q4", "market-pulse-27q1", "33232", "33016")):  # no open questions
             return {"results": [], "next": None}
         raise AssertionError(url)
 
@@ -178,7 +178,10 @@ def test_tournament_ids_match_sdk():
         ("FutureEval Fall 2026", MetaculusClient.CURRENT_AI_COMPETITION_ID),
         ("MiniBench", MetaculusClient.CURRENT_MINIBENCH_ID),
         ("Market Pulse 26Q4", "market-pulse-26q4"),  # v0.4.5
+        ("Market Pulse 27Q1", "market-pulse-27q1"), ("FutureEval Spring 2027", 33232), ("Animal Futures", 33016),  # v0.4.14
     ]
+    import budget
+    assert [n for n, _ in precheck.TOURNAMENTS if budget.kind_of(n) == "minibench"] == ["MiniBench"]
 
 
 def test_market_pulse_is_main_kind_and_in_tournament_mode():  # v0.4.5

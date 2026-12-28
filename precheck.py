@@ -29,7 +29,7 @@ from typing import Any, Callable
 import budget
 import state as state_mod
 
-VERSION = "0.4.13"
+VERSION = "0.4.14"
 SWITCHES = ("BOT_ENABLED", "PUBLISH", "DRY_RUN_LLM")
 # Must equal forecasting_tools.MetaculusClient.CURRENT_AI_COMPETITION_ID /
 # CURRENT_MINIBENCH_ID (asserted in tests).
@@ -37,6 +37,11 @@ TOURNAMENTS: list[tuple[str, int | str]] = [
     ("FutureEval Fall 2026", 33121),
     ("MiniBench", "minibench"),
     ("Market Pulse 26Q4", "market-pulse-26q4"),
+    # v0.4.14 (user decision 2026-12-28): the other tournaments whose rules let a bot rank and win prizes.
+    # Listed before they open, so no question of a new round is missed.
+    ("Market Pulse 27Q1", "market-pulse-27q1"),  # 2027-01-03 to 2027-03-31
+    ("FutureEval Spring 2027", 33232),  # 2027-01-25
+    ("Animal Futures", 33016),  # no slug; forecasting ends 2027-07-01
 ]
 SUPPORTED_TYPES = {"binary", "multiple_choice", "numeric", "discrete", "date"}
 API_BASE = "https://www.metaculus.com/api"
