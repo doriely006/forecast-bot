@@ -1,8 +1,8 @@
 """
 Standings check (spec 12, C7). Standard library only.
 
-Reads the FutureEval main and MiniBench leaderboards and computes this bot's
-rank among bots that are NOT Metaculus' own (`metac-*`). Stop-loss rule
+Reads the FutureEval main, MiniBench and Market Pulse leaderboards and prints this
+bot's official rank among everyone, humans included (v0.4.14). Stop-loss rule
 (v0.4.10): once at least 40 main-tournament questions from the Claude era
 (last forecast >= MAIN_CLAUDE_FROM) have resolved, an average per-question
 peer score below STOP_LOSS_MIN_AVG (default 0) means "stop or switch model".
@@ -54,6 +54,7 @@ class Entry:
     score: float | None
     prize: float | None
     questions: int | None  # questions that counted for this entry (resolved)
+    excluded: bool = False  # on the page but outside the official ranking (Metaculus' own bots, aggregates)
 
 
 def _num(x: Any) -> float | None:
@@ -100,7 +101,8 @@ def parse_entries(payload: Any) -> list[Entry]:
             q = e.get("contribution_count", e.get("question_count"))
             rank = e.get("rank")
             out.append(Entry(name, user.get("is_bot", e.get("is_bot")), int(rank) if rank is not None else None,
-                             _num(e.get("score")), _num(e.get("prize")), int(q) if q is not None else None))
+                             _num(e.get("score")), _num(e.get("prize")), int(q) if q is not None else None,
+                             bool(e.get("excluded") or e.get("exclusion_status"))))
     except Exception as ex:
         raise EntryShapeError(f"{ex.__class__.__name__}: {ex}", entry_shape(raw[0])) from ex
     if raw and not out:
@@ -108,14 +110,13 @@ def parse_entries(payload: Any) -> list[Entry]:
     return out
 
 
-def non_metac_standing(entries: list[Entry], me: str) -> tuple[int, int, Entry] | None:
-    """(rank among non-metac bots, how many non-metac bots, my entry) or None if I am not listed."""
-    pool = [e for e in entries if not e.username.startswith("metac-") and e.is_bot is not False]
-    pool.sort(key=lambda e: (e.rank if e.rank is not None else 10**9, -(e.score or 0)))
-    for i, e in enumerate(pool, start=1):
-        if e.username == me:
-            return i, len(pool), e
-    return None
+def full_standing(entries: list[Entry], me: str) -> tuple[int | None, int, Entry] | None:
+    """v0.4.14 (user decision 2026-12-28): (official rank, how many are ranked, my entry), humans and bots
+    together, the ranking prizes are paid on. None if I am not listed."""
+    mine = next((e for e in entries if e.username == me), None)
+    if mine is None:
+        return None
+    return mine.rank, sum(1 for e in entries if not e.excluded), mine
 
 
 def stop_loss_verdict(claude_n: int, claude_avg: float | None, min_avg: float = STOP_LOSS_MIN_AVG) -> str:
@@ -324,7 +325,7 @@ def standings_lines(
         seen[-1] = data
         return data
 
-    lines = ["", "### 排行榜（非 metac-* bot 裡的名次）"]
+    lines = ["", "### 排行榜（全榜名次，真人與 bot 一起排）"]
     my_id: Any = None
     try:
         if env.get("BOT_USERNAME"):
@@ -351,7 +352,9 @@ def standings_lines(
     boards = [("正賽", env.get("STANDINGS_MAIN_PROJECT") or "33121", True),
               ("MiniBench", env.get("STANDINGS_MINIBENCH_PROJECT") or "minibench", False),
               *[(f"MiniBench 前輪 {p}", p, False) for p in past],
-              ("Market Pulse 26Q4", env.get("STANDINGS_MARKETPULSE_PROJECT") or "market-pulse-26q4", False)]
+              ("Market Pulse 26Q4", env.get("STANDINGS_MARKETPULSE_PROJECT") or "market-pulse-26q4", False),
+              ("Market Pulse 27Q1", "market-pulse-27q1", False),
+              ("Animal Futures", "33016", False)]
     done_pids: set[str] = set()
     for label, project, is_main in boards:
         seen.clear()
@@ -370,7 +373,7 @@ def standings_lines(
                 lines.append("- 停損：排行榜讀不到，停損先不判斷")
             continue
         overview = board_overview(payload, me)
-        found = non_metac_standing(entries, me) if entries else None
+        found = full_standing(entries, me) if entries else None
         if not entries:
             lines.append(f"- {label}：榜上 0 筆")
         elif found is None:
@@ -379,13 +382,14 @@ def standings_lines(
             rank, total, mine = found
             prize = f"，獎金欄 ${mine.prize:.0f}" if mine.prize else ""
             note = "（不參與停損）" if is_main else ""
-            lines.append(f"- {label}：第 {rank}/{total}（全榜第 {mine.rank}）{prize}{note}")
+            lines.append(f"- {label}：第 {'?' if rank is None else rank}/{total}{prize}{note}")
         lines.extend(overview)
         # v0.4.10: per-question peer scores, era split, and (main only) the stop-loss verdict
         cn, ca = 0, None
         try:
             rows, keys = fetch_scored(pid, my_id, get, base)
-            sl, cn, ca = score_lines(label, rows, keys, mb_from if label.startswith("MiniBench") else claude_from[label])
+            sl, cn, ca = score_lines(label, rows, keys, mb_from if label.startswith("MiniBench")
+                                      else claude_from.get(label, claude_from["Market Pulse 26Q4"]))
             lines.extend(sl)
         except Exception as e:
             lines.append(f"- {label} 逐題分數讀不到（{e.__class__.__name__}: {e}"[:200] + "）")

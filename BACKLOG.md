@@ -2,6 +2,19 @@
 
 ## 收工日誌
 
+### 2026-12-28 v0.4.14 名次改全榜、加三個賽事、預算 100
+- user 裁決（12-28）：名次一律跟全榜所有人比，不要只跟 bot 比；站內其他比賽也去參加；每月 $100 API credit 全給 bot。
+- standings.py：`non_metac_standing` 換成 `full_standing`＝官方 rank／未排除的筆數（`exclusion_status` 0），行格式 `第 a/b` 不變、拿掉「（全榜第 N）」。真榜對過：Market Pulse 89/378（舊口徑 66/278）、正賽 514/1061、MiniBench 33228 258/728 [V]。只有 Market Pulse 有真人，另兩個榜全是 bot，名次不變 [V]。
+- `precheck.TOURNAMENTS` 加 Market Pulse 27Q1（`market-pulse-27q1`＝33235，01-03 開）、FutureEval Spring 2027（33232，01-25 開）、Animal Futures（33016，無 slug，18 題開放、全是支援題型 [V]）；三個都算 main。27Q1 與 Animal Futures 有接榜。
+- 收錄判準：賽事條文或 `bot_leaderboard_status` 讓 bot 上榜領獎才加。27Q1 頁面條文寫 bot 可領獎，但欄位現在是 exclude_and_show（還沒公開），01-03 開賽後要再看一次。其餘有獎金的（Metaculus Cup、Flucasting、POTUS、Labor Hub、Democracy Threat、Climate、Sagan、OWID、Midterms、AI Pathways、ACX 2026）都是 exclude_and_show、條文沒說 bot 可領獎（Labor Hub 明寫不行），沒加 [V]。
+- 一人一次：Market Pulse 與 Animal Futures 她個人帳號不可再報。
+- Animal Futures：時間平均計分（peer_tournament），bot 答一次＋截止前重答，中途不更新。領獎條件＝三題長期題至少兩題在「大半個賽期」有有效預測；從 12-28 算到 07-01 佔 48%、算到 2028-01-01 佔 65%，官方算到哪天沒寫 [I]。
+- `ANTHROPIC_BUDGET_USD` 90 -> 100（repo variable）。本期 06:30Z 已記帳 $46.37；MiniBench 實花約 $0.5–0.7／題，高於配速估的 $0.36 [V]，本期會很緊，靠配速降檔。
+- 🔴 待辦：ACX/Metaculus 2027（獎池 $10,000，官方文說 AI agent 可領獎，「2027 年初」開）頁面還沒建，建好就加進 TOURNAMENTS；她個人要不要用真人帳號報，先問。
+- 🔴 待辦 01-25 前：Spring 2027 換季＝standings 的「正賽」33121 與停損、`CURRENT_AI_COMPETITION_ID`、參賽表單與 LLM 額度申請都要跟。33232 現在有一題 [PRACTICE]，bot 會答。
+- 測試：258 passed、1 failed（既有 test_fallback_is_charged_to_the_openai_ledger）[V]。沒驗：新賽事真的送出預測，要等 11:30Z 後的新 run。
+- 副業看板（~/.claude/pm/board）同步：MiniBench 新輪沒結算時顯示上一輪名次；27Q1／Animal Futures 有名次才上板。
+
 ### 週檢 2026-12-26（併進特助週檢，不推播）
 - 「Forecast on tournament questions」12-19 起 63 筆：success 32／failure 0／cancelled 29／跑中 2；12-19～12-25 每天都有成功 run（5／5／4／5／5／5／3）。
 - 本週新交 31（32 個成功 run 的「這輪新交」加總）、失敗 0、預算不足跳過 0。

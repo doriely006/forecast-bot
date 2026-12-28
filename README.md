@@ -1,6 +1,7 @@
 # forecast-bot
 
-v0.4.13. A low-cost, fully automated Metaculus bot for the Fall 2026 FutureEval tournament, MiniBench and Market Pulse 26Q4.
+v0.4.14. A low-cost, fully automated Metaculus bot for the Fall 2026 FutureEval tournament, MiniBench and Market Pulse 26Q4.
+Also entered (v0.4.14): Market Pulse 27Q1 (`market-pulse-27q1`, opens 2027-01-03), FutureEval Spring 2027 (33232, opens 2027-01-25) and Animal Futures (33016, time-averaged peer score, until 2027-07-01); all count as "main" for budget and pacing. Tournaments whose leaderboard excludes bots are left out on purpose.
 Market Pulse 26Q4 (tournament id `market-pulse-26q4`, spot scoring, 12 question groups / 65 questions, all resolved by 12-31) counts as a "main" tournament for budget and pacing; group questions are unpacked into one forecast per subquestion.
 Based on [Metaculus/metac-bot-template](https://github.com/Metaculus/metac-bot-template) at
 `096cb207d643da3090c4830cd828255bf18da2d5` (2026-10-15), forecasting-tools 0.3.4 (locked; `>=0.3.0,<0.4.0`),
@@ -206,7 +207,7 @@ per question. With a 10% margin, 225K big-group tokens per day cover:
 A minimum-tier question past the free allowance costs about $0.09 more. These token counts are unmeasured.
 
 ## Stop-loss
-`standings.py` prints the daily rank among non-`metac-*` bots (rank no longer decides anything) and, per
+`standings.py` prints the daily official rank among everyone on the board, humans and bots together (rank no longer decides anything) and, per
 tournament (main 33121, MiniBench current slug plus past rounds in `STANDINGS_MINIBENCH_PAST`, default `33228`, skipped while equal to the
 current round, `none` = off; add the round that just closed when the slug moves; Market Pulse 26Q4), every resolved question this bot forecast with its
 `my_forecasts.score_data` peer score, split into eras by the bot's last forecast time: main Claude era

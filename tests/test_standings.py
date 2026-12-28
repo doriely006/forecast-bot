@@ -23,22 +23,26 @@ def fake_get(url, headers=None, timeout=30):
         return {"username": ME}
     if url.endswith("/projects/tournaments/minibench/"):
         return FIX["minibench_project"]
-    if url.endswith("/projects/tournaments/market-pulse-26q4/"):
+    if "/projects/tournaments/market-pulse-" in url:
         return FIX["minibench_project"]
     if url.endswith("/leaderboards/project/33121/"):
         return FIX["main"]
-    if url.endswith("/leaderboards/project/33999/") or url.endswith("/leaderboards/project/33228/"):
+    if url.endswith(("/leaderboards/project/33999/", "/leaderboards/project/33228/", "/leaderboards/project/33016/")):
         return FIX["minibench"]
     if "/posts/?" in url:
         return POSTS.get(("main" if "tournaments=33121" in url else "other"), {"results": []})
     raise AssertionError(url)
 
 
-def test_rank_among_non_metac_bots():  # C7
+def test_rank_among_everyone():  # v0.4.14: official rank, humans count, excluded entries do not
     entries = standings.parse_entries(FIX["main"])
-    rank, total, mine = standings.non_metac_standing(entries, ME)
-    assert (rank, total) == (4, 5) and mine.rank == 6 and mine.questions == 44
-    assert standings.non_metac_standing(entries, "nobody") is None
+    rank, total, mine = standings.full_standing(entries, ME)
+    assert (rank, total) == (6, 7) and mine.questions == 44
+    assert standings.full_standing(entries, "nobody") is None
+    row = lambda n, bot, r, ex: {"user": {"username": n, "is_bot": bot}, "rank": r, "score": 1.0, "exclusion_status": ex}
+    board = [{"is_primary_leaderboard": True, "entries": [
+        row("human-a", False, 1, 0), row("metac-x", True, 2, 3), row("human-b", False, 2, 0), row(ME, True, 3, 0)]}]
+    assert standings.full_standing(standings.parse_entries(board), ME)[:2] == (3, 3)
 
 
 def test_stop_loss_rule():  # v0.4.10: Claude-era resolved count and mean peer score, not rank
@@ -90,9 +94,10 @@ def test_stop_loss_three_states_in_summary():
 def test_summary_lines_from_fixture():
     lines = "\n".join(standings.standings_lines({"METACULUS_TOKEN": "t"}, fake_get))
     POSTS.clear()
-    assert "正賽：第 4/5（全榜第 6）（不參與停損）" in lines and "未滿 40" in lines and "觸發停損" not in lines
-    assert "MiniBench：第 1/2（全榜第 2），獎金欄 $120" in lines
-    assert "Market Pulse 26Q4：第 1/2（全榜第 2），獎金欄 $120" in lines  # v0.4.9: third board, no stop-loss line
+    assert "正賽：第 6/7（不參與停損）" in lines and "未滿 40" in lines and "觸發停損" not in lines
+    assert "MiniBench：第 2/3，獎金欄 $120" in lines
+    assert "Market Pulse 26Q4：第 2/3，獎金欄 $120" in lines  # v0.4.9: third board, no stop-loss line
+    assert "Market Pulse 27Q1：第 2/3" in lines and "Animal Futures：第 2/3" in lines  # v0.4.14
     assert lines.count("停損：") == 1
 
 
@@ -103,7 +108,7 @@ def test_unreadable_leaderboard_is_reported_not_raised():
         raise ValueError("bad payload")
 
     lines = "\n".join(standings.standings_lines({"BOT_USERNAME": ME}, broken))
-    assert lines.count("讀不到排行榜") == 4
+    assert lines.count("讀不到排行榜") == 6
 
 
 def test_runs_once_a_day_or_manually(tmp_path):
@@ -138,7 +143,7 @@ def test_bad_payload_dumps_shape_without_values():
         return {"results": [secret, secret], "meta": {"x": secret}}  # strings, not dicts -> AttributeError
 
     lines = "\n".join(standings.standings_lines({"METACULUS_TOKEN": "t"}, odd))
-    assert lines.count("讀不到排行榜（EntryShapeError: AttributeError") == 4
+    assert lines.count("讀不到排行榜（EntryShapeError: AttributeError") == 6
     assert "first entry type=str" in lines
     assert secret not in lines and "email" not in lines
     assert all(len(x) <= 400 for x in lines.splitlines())
@@ -225,7 +230,7 @@ def test_429_is_retried_with_retry_after_then_read():
         return fake_get(url, headers, timeout)
 
     lines = "\n".join(standings.standings_lines({"METACULUS_TOKEN": "t"}, flaky, naps.append))
-    assert "MiniBench：第 1/2" in lines and "讀不到" not in lines
+    assert "MiniBench：第 2/3" in lines and "讀不到" not in lines
     assert 7 in naps and standings.RETRY_429_BASE_S * 2 in naps  # Retry-After honoured, then incremental
     assert naps.count(standings.REQUEST_GAP_S) >= 5  # gap before every request but the first
 
@@ -239,7 +244,7 @@ def test_429_forever_gives_up_within_cap_and_prints_unreadable():
         raise _err429()
 
     lines = "\n".join(standings.standings_lines({"METACULUS_TOKEN": "t"}, always, naps.append))
-    assert lines.count("讀不到排行榜（HTTPError") == 4
+    assert lines.count("讀不到排行榜（HTTPError") == 6
     retry_waits = [n for n in naps if n != standings.REQUEST_GAP_S]
     assert sum(retry_waits) <= standings.TOTAL_WAIT_CAP_S
     assert max(retry_waits) <= standings.RETRY_WAIT_CAP_S
@@ -254,7 +259,7 @@ def test_non_429_http_error_is_not_retried():
         raise urllib.error.HTTPError("http://x", 500, "err", None, None)
 
     lines = "\n".join(standings.standings_lines({"METACULUS_TOKEN": "t"}, boom, naps.append))
-    assert lines.count("讀不到排行榜") == 4
+    assert lines.count("讀不到排行榜") == 6
     assert all(n == standings.REQUEST_GAP_S for n in naps)
 
 
@@ -262,7 +267,7 @@ def test_non_429_http_error_is_not_retried():
 def test_past_minibench_round_printed_when_slug_has_moved():
     lines = "\n".join(standings.standings_lines({"METACULUS_TOKEN": "t"}, fake_get))  # slug -> 33999
     POSTS.clear()
-    assert "MiniBench：第 1/2" in lines and "MiniBench 前輪 33228：第 1/2" in lines
+    assert "MiniBench：第 2/3" in lines and "MiniBench 前輪 33228：第 2/3" in lines
 
 
 def test_past_round_equal_to_current_slug_is_not_repeated():
@@ -273,7 +278,7 @@ def test_past_round_equal_to_current_slug_is_not_repeated():
 
     lines = "\n".join(standings.standings_lines({"METACULUS_TOKEN": "t"}, get))
     POSTS.clear()
-    assert "MiniBench：第 1/2" in lines and "前輪" not in lines
+    assert "MiniBench：第 2/3" in lines and "前輪" not in lines
 
 
 def test_past_rounds_env_override_and_off():
