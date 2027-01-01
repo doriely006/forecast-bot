@@ -9,7 +9,7 @@
 - 🔴 待辦：生效後第一次週檢看每題實花有沒有回到約 $0.25；沒有就改估價常數。
 - 🟡 待辦 01-12 額度重置後：看題量，題少、額度有剩再把上限調回 10。5 與 10 只有很弱的數據，見下一條。
 - 🔴 待辦：ACX/Metaculus 2027（獎池 $10,000，官方文說 AI agent 可領獎，「2027 年初」開）頁面還沒建，建好就加進 TOURNAMENTS；她個人要不要用真人帳號報，先問。
-- 🔴 待辦 01-25 前：Spring 2027 換季＝standings 的「正賽」33121 與停損、`CURRENT_AI_COMPETITION_ID`、參賽表單與 LLM 額度申請都要跟。33232 現在有一題 [PRACTICE]，bot 會答。
+- 🔴 待辦 01-25 前：Spring 2027 換季＝standings 的「正賽」33121 與停損、`CURRENT_AI_COMPETITION_ID`、參賽表單（每季必填，LLM 額度在同一張表申請；資格見 `BACKLOG-NOTES.md`「開工必知的坑」）都要跟。33232 現在有一題 [PRACTICE]，bot 會答。
 - 01-03 Market Pulse 27Q1 開賽後再看一次 bot 能不能領獎（判準見 `BACKLOG-NOTES.md`「收錄判準」）。
 - v0.3.0 OpenAI：剩：校正 `O_*` token 假設（Usage 頁 472K tokens／153 requests 可當起點）。
 - 45 天內要有 commit（公開 repo 排程 60 天停用）。

@@ -4,6 +4,7 @@
 
 ## 已裁決，別回鍋
 
+- user 裁決（2027-01-01）：放棄 AskNews，不申請、不接。原因：註冊頁只收公司或學校信箱，Google 與 GitHub 登入都進不去。code 內既有的 AskNews 分支沒設金鑰就不會跑，不用動。
 - user 裁決（12-28）：`ANTHROPIC_WEB_SEARCH_MAX_USES` 10 -> 5（13:26Z 設、讀回 5 [V]）。變數在 job 起跑時讀，跑中的 52285503276（11:28Z 起）仍是 10，約 16:30Z 接力的下一班才生效。
 - user 裁決（12-28）：放棄 Haiku。研究段固定 Sonnet x5，不做 Sonnet x5 對 Haiku x10 的成對比較，之後不再重提。code 內預設（budget.py `ANTHROPIC_RESEARCH_MODEL`）仍是 haiku-5-5，repo variable 蓋著、沒動；刪掉該 variable 會退回 Haiku。
 - user 裁決（12-28）：名次一律跟全榜所有人比，不要只跟 bot 比；站內其他比賽也去參加；每月 $100 API credit 全給 bot。
@@ -19,6 +20,8 @@
 
 ## 📌 開工必知的坑
 
+- LLM 補助 Spring 2027 起改看名次（官方 resources 頁，01-01 讀）：本季任一輪 MiniBench 或上一季正賽前 5% 才有資格，發完為止；舊的「開源約加倍」已不在頁面上。01-01 名次：正賽 432/1267（前 5% 約第 63 名）、MiniBench 33228 256/729（約第 36 名）。
+- repo 維持公開的實際理由是 Actions 免費：12 月約 44,700 分鐘，私人 repo 每月只有 2,000 分鐘。
 - 收錄判準：賽事條文或 `bot_leaderboard_status` 讓 bot 上榜領獎才加。27Q1 頁面條文寫 bot 可領獎，但欄位現在是 exclude_and_show（還沒公開），01-03 開賽後要再看一次。其餘有獎金的（Metaculus Cup、Flucasting、POTUS、Labor Hub、Democracy Threat、Climate、Sagan、OWID、Midterms、AI Pathways、ACX 2026）都是 exclude_and_show、條文沒說 bot 可領獎（Labor Hub 明寫不行），沒加 [V]。
 - 一人一次：Market Pulse 與 Animal Futures 她個人帳號不可再報。
 - Animal Futures：時間平均計分（peer_tournament），bot 答一次＋截止前重答，中途不更新。領獎條件＝三題長期題至少兩題在「大半個賽期」有有效預測；從 12-28 算到 07-01 佔 48%、算到 2028-01-01 佔 65%，官方算到哪天沒寫 [I]。
