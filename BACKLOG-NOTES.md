@@ -1,0 +1,42 @@
+# forecast-bot — 備忘
+
+> 已裁決的事與踩過的坑。下次動同一塊沒讀會重犯或重提的，寫這裡；還沒做完的事在 `BACKLOG.md`。
+
+## 已裁決，別回鍋
+
+- user 裁決（12-28）：`ANTHROPIC_WEB_SEARCH_MAX_USES` 10 -> 5（13:26Z 設、讀回 5 [V]）。變數在 job 起跑時讀，跑中的 52285503276（11:28Z 起）仍是 10，約 16:30Z 接力的下一班才生效。
+- user 裁決（12-28）：放棄 Haiku。研究段固定 Sonnet x5，不做 Sonnet x5 對 Haiku x10 的成對比較，之後不再重提。code 內預設（budget.py `ANTHROPIC_RESEARCH_MODEL`）仍是 haiku-5-5，repo variable 蓋著、沒動；刪掉該 variable 會退回 Haiku。
+- user 裁決（12-28）：名次一律跟全榜所有人比，不要只跟 bot 比；站內其他比賽也去參加；每月 $100 API credit 全給 bot。
+- user 原話：「Forecast bot改」。預測預設 `claude-opus-5-6`（budget.py）；研究 repo var `ANTHROPIC_RESEARCH_MODEL` 改 `claude-sonnet-5-6`（code 內預設仍是 haiku-5-5，沒動）。
+- user 12-09 原話：「你要不要去多跑一些Metaculus? 額度放著也浪費」「我看每個月Metaculus放到$90好了」（附 Console 截圖：promo 剩 $52.34／$100，12-15 08:00 到期）。
+- 12-02 user 拍板 `ANTHROPIC_BUDGET_USD` 80 -> 90（原話「額度可以調到90, 我應該沒在用」，指 claude -p）。算過：每題約 $0.35，仍是 minimum（lean 約 $0.43）；作用是月底不被 $80 擋停，不是加回預測次數。下一個 job 起生效。
+- 同日改對齊 promo 週期（她說 promo 每月 12 號 offset、用不完作廢）：`ANTHROPIC_CREDIT_RESET_DAY` 1 -> 12、`ANTHROPIC_BUDGET_USD` 90 -> 60（≈剩餘 promo $63.19 留一點）。period_start 變 11-12，本機帳從 0 起算（state.period_spent 不同期回 0）。配速估：10 天、n=40/賽事、每題約 $0.74 -> standard（3 次）。
+- 改判 12-09：每期 90、12-12 不改 95（見 12-09 條）；Console org 月上限 $150：她 12-02 自己改好（她說的，Chrome 被擋、我沒驗）。
+- user 原話：「改，其實額度夠，haiku要改sonnet 可以」。只動 repo variable：`ANTHROPIC_RESEARCH_MODEL=claude-sonnet-5-5`（12:48Z 設）。沒改 code、沒 bump。
+- 判決：預測策略不調，等 MiniBench 33169（11-16～12-04）結算後只看 Claude 時代題再判；每題平均 < -10 才算有問題 [G 門檻]，屆時先動研究端（搜尋次數／Sonnet），不動預測次數／effort／clip。
+- 已做（v0.4.10）：user 拍板停損改看 Claude 時代每題平均 peer score（見 v0.4.10 條）；score_data 已接。
+- user 10-26 裁定：MiniBench 不准停。觸發＝`runner.unusable(r)`：有 `stopped`／`skipped_budget` outcome，或 fatal failed，或 probe fatal（連 non-fatal failed 也搬）。一般單題失敗不觸發（照計數）。
+
+## 📌 開工必知的坑
+
+- 收錄判準：賽事條文或 `bot_leaderboard_status` 讓 bot 上榜領獎才加。27Q1 頁面條文寫 bot 可領獎，但欄位現在是 exclude_and_show（還沒公開），01-03 開賽後要再看一次。其餘有獎金的（Metaculus Cup、Flucasting、POTUS、Labor Hub、Democracy Threat、Climate、Sagan、OWID、Midterms、AI Pathways、ACX 2026）都是 exclude_and_show、條文沒說 bot 可領獎（Labor Hub 明寫不行），沒加 [V]。
+- 一人一次：Market Pulse 與 Animal Futures 她個人帳號不可再報。
+- Animal Futures：時間平均計分（peer_tournament），bot 答一次＋截止前重答，中途不更新。領獎條件＝三題長期題至少兩題在「大半個賽期」有有效預測；從 12-28 算到 07-01 佔 48%、算到 2028-01-01 佔 65%，官方算到哪天沒寫 [I]。
+- 換輪 SOP：slug 換到新一輪時，把剛關的那輪 id 加進 `MINIBENCH_PAST`（或設 repo var）[I]。
+- 停損統計跨 5.5／5.6 沒切界線：正賽 Claude 時代的 n 從這天起是兩代混算。
+- 已知：precheck `pacing_lines` 題數只算未預測題、沒算重答題（runner 有算），配速行可能比實跑樂觀一點。OpenAI 路徑免費額度用完時新題可被延後、重答題（≤12h 截止）照付費 minimum 跑——延後不算預算不足，沒改。
+- 已知：precheck 仍把「只剩臨截止題」算有工作（job 會起、不花 LLM、log 短）；closed 題下輪若仍 open 會再試一次。
+- 已知盲點：本機記帳看不到同 org 其他流量（Playground、別支 key 吃同一份免費額度）；Test Bot 與 tournament 同時跑 `.state` 互蓋（v0.2.0 就有）；美元 stop 會連免費的 forecast 一起停（research 付費是唯一花費來源）。
+- 已知盲點：本機記帳看不到同 org 其他用量（Console、別支 key）；本期 10-13 起若已有花費，`ANTHROPIC_BUDGET_USD` 要先扣掉。403 PermissionDenied 沒列 fatal（會當普通失敗＋探測）。
+- 重試被跳過的題：把 MAX_QUESTION_FAILED_RUNS 調高；沒有「清單歸零」按鈕，題目截止後 prune 自動清掉。
+
+## 週檢與成績紀錄（排程寫這裡，新的放最上面）
+
+### 週檢 2026-12-26（併進特助週檢，不推播）
+- 「Forecast on tournament questions」12-19 起 63 筆：success 32／failure 0／cancelled 29／跑中 2；12-19～12-25 每天都有成功 run（5／5／4／5／5／5／3）。
+- 本週新交 31（32 個成功 run 的「這輪新交」加總）、失敗 0、預算不足跳過 0。
+- 51792257593（最近成功，12-25 13:27Z 起）：開放題 1（正賽 1、MiniBench 0、Market Pulse 0）＝已預測。
+- Anthropic 本期（12-12 起、2027-01-12 重置，本機記帳）$33.96／$90、剩 $56.04；配速 lean（2 次，估 $0.36／題）；見底 2027-01-13（晚於重置日）。
+- 停損：正賽 Claude 時代已結算 39 題、每題平均 +6.05，未滿 40 不判（差 1 題）；正賽 366/1060、score 114.39。Market Pulse Claude n=21 平均 +9.11、全榜 89。MiniBench 33228 尚無結算題（n=0，2027-01-01 關）。無 fatal。
+- v0.4.13（12-22 換 Opus 5.6／Sonnet 5.6）之後 12-22～12-25 共 18 個 success run、0 failure；log 的 `RESEARCH ... model=` 行這次沒逐筆讀，有沒有靜默走 openai 備援沒驗。
+- 判斷：沒事（四條都不成立）。帳已校準，不要截圖。
