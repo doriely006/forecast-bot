@@ -7,12 +7,12 @@
 - user 裁決（12-28）：`ANTHROPIC_WEB_SEARCH_MAX_USES` 10 -> 5（13:26Z 設、讀回 5 [V]）。變數在 job 起跑時讀，跑中的 52285503276（11:28Z 起）仍是 10，約 16:30Z 接力的下一班才生效。
 - user 裁決（12-28）：放棄 Haiku。研究段固定 Sonnet x5，不做 Sonnet x5 對 Haiku x10 的成對比較，之後不再重提。code 內預設（budget.py `ANTHROPIC_RESEARCH_MODEL`）仍是 haiku-5-5，repo variable 蓋著、沒動；刪掉該 variable 會退回 Haiku。
 - user 裁決（12-28）：名次一律跟全榜所有人比，不要只跟 bot 比；站內其他比賽也去參加；每月 $100 API credit 全給 bot。
-- user 原話：「Forecast bot改」。預測預設 `claude-opus-5-6`（budget.py）；研究 repo var `ANTHROPIC_RESEARCH_MODEL` 改 `claude-sonnet-5-6`（code 內預設仍是 haiku-5-5，沒動）。
-- user 12-09 原話：「你要不要去多跑一些Metaculus? 額度放著也浪費」「我看每個月Metaculus放到$90好了」（附 Console 截圖：promo 剩 $52.34／$100，12-15 08:00 到期）。
-- 12-02 user 拍板 `ANTHROPIC_BUDGET_USD` 80 -> 90（原話「額度可以調到90, 我應該沒在用」，指 claude -p）。算過：每題約 $0.35，仍是 minimum（lean 約 $0.43）；作用是月底不被 $80 擋停，不是加回預測次數。下一個 job 起生效。
-- 同日改對齊 promo 週期（她說 promo 每月 12 號 offset、用不完作廢）：`ANTHROPIC_CREDIT_RESET_DAY` 1 -> 12、`ANTHROPIC_BUDGET_USD` 90 -> 60（≈剩餘 promo $63.19 留一點）。period_start 變 11-12，本機帳從 0 起算（state.period_spent 不同期回 0）。配速估：10 天、n=40/賽事、每題約 $0.74 -> standard（3 次）。
-- 改判 12-09：每期 90、12-12 不改 95（見 12-09 條）；Console org 月上限 $150：她 12-02 自己改好（她說的，Chrome 被擋、我沒驗）。
-- user 原話：「改，其實額度夠，haiku要改sonnet 可以」。只動 repo variable：`ANTHROPIC_RESEARCH_MODEL=claude-sonnet-5-5`（12:48Z 設）。沒改 code、沒 bump。
+- user 裁決：換 5.6 代 model。預測預設 `claude-opus-5-6`（budget.py）；研究 repo var `ANTHROPIC_RESEARCH_MODEL` 改 `claude-sonnet-5-6`（code 內預設仍是 haiku-5-5，沒動）。
+- user 裁決（12-09）：多跑 Metaculus、每月預算 $90（當時 promo 剩 $52.34／$100，12-15 08:00 到期）。
+- 12-02 user 拍板 `ANTHROPIC_BUDGET_USD` 80 -> 90。算過：每題約 $0.35，仍是 minimum（lean 約 $0.43）；作用是月底不被 $80 擋停，不是加回預測次數。下一個 job 起生效。
+- 同日改對齊 promo 週期（promo 每月 12 號 offset、用不完作廢）：`ANTHROPIC_CREDIT_RESET_DAY` 1 -> 12、`ANTHROPIC_BUDGET_USD` 90 -> 60（≈剩餘 promo $63.19 留一點）。period_start 變 11-12，本機帳從 0 起算（state.period_spent 不同期回 0）。配速估：10 天、n=40/賽事、每題約 $0.74 -> standard（3 次）。
+- 改判 12-09：每期 90、12-12 不改 95（見 12-09 條）；Console org 月上限 $150：user 12-02 已改（沒驗）。
+- user 裁決：研究段 Haiku 改 Sonnet。只動 repo variable：`ANTHROPIC_RESEARCH_MODEL=claude-sonnet-5-5`（12:48Z 設）。沒改 code、沒 bump。
 - 判決：預測策略不調，等 MiniBench 33169（11-16～12-04）結算後只看 Claude 時代題再判；每題平均 < -10 才算有問題 [G 門檻]，屆時先動研究端（搜尋次數／Sonnet），不動預測次數／effort／clip。
 - 已做（v0.4.10）：user 拍板停損改看 Claude 時代每題平均 peer score（見 v0.4.10 條）；score_data 已接。
 - user 10-26 裁定：MiniBench 不准停。觸發＝`runner.unusable(r)`：有 `stopped`／`skipped_budget` outcome，或 fatal failed，或 probe fatal（連 non-fatal failed 也搬）。一般單題失敗不觸發（照計數）。
